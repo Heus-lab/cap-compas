@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cap compas LFPE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16263A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cap compas">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#E9EEF2; --panel:#FFFFFF; --ink:#16263A; --muted:#5A6B7D; --line:#C5D0DA;
+  --bug:#B0247A; --ok:#1F7A4A; --warn:#B35A00; --rose:#F7F9FB;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A28; --panel:#16263A; --ink:#E6EDF4; --muted:#93A4B6; --line:#2C3F55;
+    --bug:#FF6FBF; --ok:#4FD08A; --warn:#FFB257; --rose:#122133;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A28; --panel:#16263A; --ink:#E6EDF4; --muted:#93A4B6; --line:#2C3F55;
+  --bug:#FF6FBF; --ok:#4FD08A; --warn:#FFB257; --rose:#122133;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:14px 16px 28px}
+h1{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-weight:600;font-size:1.35rem;margin:4px 0 10px;letter-spacing:.01em}
+h1 span{color:var(--muted);font-weight:500}
+.dir{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.dirb{font:inherit;font-weight:600;padding:11px 8px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.dirb[aria-pressed="true"]{background:var(--bug);color:#fff}
+.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.dest{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 11px;cursor:pointer}
+.dest b{display:block;font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-size:1.15rem;font-weight:600}
+.dest small{color:var(--muted)}
+.dest[aria-pressed="true"]{border-color:var(--bug);box-shadow:inset 0 0 0 1.5px var(--bug)}
+.dest:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--bug);outline-offset:2px}
+
+.instrument{position:relative;background:var(--panel);border-radius:18px;padding:14px 14px 18px;border:1px solid var(--line)}
+.fly{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.fly .lbl{color:var(--muted);font-size:.95rem}
+.big{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:4.2rem;line-height:1;color:var(--bug);font-variant-numeric:tabular-nums}
+.cur{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-weight:600;font-size:2rem;font-variant-numeric:tabular-nums}
+.dial{width:min(100%,360px);aspect-ratio:1;margin:8px auto 0;display:block}
+#rose{transition:transform .15s linear}
+@media (prefers-reduced-motion: reduce){#rose{transition:none}}
+.corr{text-align:center;font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:2.1rem;margin:4px 0 0;min-height:2.6rem}
+.corr.ok{color:var(--ok)} .corr.left,.corr.right{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{border-top:1px solid var(--line);padding-top:6px}
+.stat .v{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--muted);font-size:.85rem}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:12px 16px;border:0;cursor:pointer;flex:1;min-width:140px}
+.primary{background:var(--bug);color:#fff}
+.secondary{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--muted);font-size:.95rem}
+.msg.alert{border-color:var(--warn);color:var(--ink)}
+details{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding-bottom:14px}
+label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:4px}
+input[type=number]{font:inherit;font-size:1.1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.check{flex-direction:row;align-items:center;gap:8px;grid-column:1/-1;color:var(--ink)}
+.check input{width:22px;height:22px}
+.note{color:var(--muted);font-size:.85rem;margin:14px 2px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Navigation au compas <span id="sub">au départ de LFPE Meaux-Esbly</span></h1>
+
+  <div class="dir" role="group" aria-label="Sens du vol">
+    <button type="button" class="dirb" data-dir="aller">Aller depuis LFPE</button>
+    <button type="button" class="dirb" data-dir="retour">Retour vers LFPE</button>
+  </div>
+
+  <div class="dests" id="dests" role="group" aria-label="Destination"></div>
+
+  <section class="instrument" aria-live="off">
+    <div class="fly">
+      <div>
+        <div class="lbl">Cap magnétique à tenir</div>
+        <div class="big" id="hdgToFly">---°</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lbl">Cap actuel</div>
+        <div class="cur" id="hdgNow">---°</div>
+      </div>
+    </div>
+
+    <svg class="dial" viewBox="-160 -160 320 320" aria-hidden="true">
+      <g id="rose">
+        <circle r="150" fill="var(--rose)" stroke="var(--line)" stroke-width="2"/>
+        <g id="ticks"></g>
+        <g id="bugG"><path d="M-12,-150 L12,-150 L12,-136 L0,-126 L-12,-136 Z" fill="var(--bug)"/></g>
+      </g>
+      <path d="M0,-158 L-9,-142 L9,-142 Z" fill="var(--ink)"/>
+      <line x1="0" y1="-60" x2="0" y2="60" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="-40" y1="20" x2="40" y2="20" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="-16" y1="54" x2="16" y2="54" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+      <circle r="5" fill="var(--ink)"/>
+    </svg>
+
+    <p class="corr" id="corr">Choisis une destination</p>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="dist">--</div><div class="k">Distance totale</div></div>
+      <div class="stat"><div class="v" id="ete">--</div><div class="k">Temps de vol estimé</div></div>
+      <div class="stat"><div class="v" id="remain">--</div><div class="k">Reste (estimé)</div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="startCompass">Activer la boussole</button>
+      <button class="btn secondary" id="chrono">Décollage : lancer le chrono</button>
+    </div>
+    <p class="msg" id="msg">Pose le téléphone à plat, haut de l’écran vers le nez de l’avion, loin du compas et des câbles.</p>
+  </section>
+
+  <details>
+    <summary>Vitesse, vent et déclinaison</summary>
+    <div class="form">
+      <label>Vitesse propre (km/h)<input type="number" id="tas" min="50" max="400" step="5"></label>
+      <label>Déclinaison (°E, + = Est)<input type="number" id="decl" min="-20" max="20" step="0.5"></label>
+      <label>Vent : vient du (° vrai)<input type="number" id="wdir" min="0" max="360" step="10"></label>
+      <label>Vent : force (kt)<input type="number" id="wspd" min="0" max="80" step="1"></label>
+      <label class="check"><input type="checkbox" id="voice"> Annonces vocales toutes les 10 s</label>
+    </div>
+  </details>
+
+  <p class="note">Aide à la navigation à l’estime, sans GPS : le cap affiché part du terrain de départ et ne tient pas compte d’une dérive déjà prise. La boussole du téléphone est perturbée par le métal et l’électronique du cockpit : vérifie-la au sol face à un repère connu et garde le compas de bord et la carte comme références.</p>
+</main>
+
+<script>
+(function(){
+  const ORIGIN = {id:"LFPE", name:"Meaux-Esbly", lat:48.9278, lon:2.8353};
+  const DESTS = [
+    {id:"LFQJ", name:"Maubeuge-Élesmes", lat:50.3105, lon:4.0331},
+    {id:"LFAY", name:"Amiens-Glisy", lat:49.8731, lon:2.3872},
+    {id:"LFFH", name:"Château-Thierry-Belleau", lat:49.0672, lon:3.3567},
+    {id:"LFAD", name:"Compiègne-Margny", lat:49.4344, lon:2.8061},
+    {id:"LFAF", name:"Laon-Chambry", lat:49.5958, lon:3.6317},
+    {id:"LFAI", name:"Nangis-Les Loges", lat:48.5962, lon:3.0067},
+    {id:"LFBN", name:"Niort-Souché", lat:46.3135, lon:-0.3947},
+    {id:"LFDP", name:"Oléron (Saint-Pierre)", lat:45.9592, lon:-1.3167},
+    {id:"LFPA", name:"Persan-Beaumont", lat:49.1658, lon:2.3131},
+    {id:"LFQA", name:"Reims-Prunay", lat:49.2087, lon:4.1547},
+    {id:"LFOW", name:"Saint-Quentin-Roupy", lat:49.8169, lon:3.2067},
+    {id:"LFJS", name:"Soissons-Courmelles", lat:49.3458, lon:3.2842}
+  ].sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+  const $ = id => document.getElementById(id);
+  const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+  const norm = a => ((a%360)+360)%360;
+  const fmtHdg = h => String(Math.round(norm(h))%360 || 360).padStart(3,"0")+"°";
+
+  // Réglages mémorisés
+  const store = {
+    get(k,d){ try{ const v=localStorage.getItem("capcompas:"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+    set(k,v){ try{ localStorage.setItem("capcompas:"+k, JSON.stringify(v)); }catch(e){} }
+  };
+  const S = {
+    dest: store.get("dest", null),
+    dir: store.get("dir", "aller"),
+    tas: store.get("tas", 200),
+    decl: store.get("decl", 2),
+    wdir: store.get("wdir", 0),
+    wspd: store.get("wspd", 0),
+    voice: store.get("voice", false)
+  };
+  let heading = null, sx = 0, sy = 0, t0 = null, plan = null, lastEvent = 0, lastSpeak = 0, wakeLock = null;
+
+  function course(a,b){
+    // Loxodromie : route vraie constante, celle qu’on tient au compas
+    const φ1=rad(a.lat), φ2=rad(b.lat), Δφ=φ2-φ1, Δλ=rad(b.lon-a.lon);
+    const Δψ=Math.log(Math.tan(Math.PI/4+φ2/2)/Math.tan(Math.PI/4+φ1/2));
+    const q=Math.abs(Δψ)>1e-12 ? Δφ/Δψ : Math.cos(φ1);
+    return { tc: norm(deg(Math.atan2(Δλ,Δψ))), km: 6371*Math.sqrt(Δφ*Δφ+q*q*Δλ*Δλ) };
+  }
+
+  function compute(){
+    const f = DESTS.find(x=>x.id===S.dest);
+    if(!f){ plan=null; return; }
+    const from = S.dir==="retour" ? f : ORIGIN;
+    const d = S.dir==="retour" ? ORIGIN : f;
+    const {tc, km} = course(from, d);
+    const tas = Math.max(30, +S.tas||200);
+    const w = (+S.wspd||0)*1.852;               // kt -> km/h
+    const rel = rad((+S.wdir||0) - tc);
+    let s = w*Math.sin(rel)/tas; s = Math.max(-1, Math.min(1, s));
+    const wca = Math.asin(s);
+    const gs = tas*Math.cos(wca) - w*Math.cos(rel);
+    const th = norm(tc + deg(wca));
+    const mh = norm(th - (+S.decl||0));
+    plan = { d, from, tc, km, gs: Math.max(gs, 20), mh, wca: deg(wca), minutes: km/Math.max(gs,20)*60 };
+  }
+
+  function buildDests(){
+    const box = $("dests");
+    box.innerHTML = "";
+    DESTS.forEach(d=>{
+      const b = document.createElement("button");
+      b.className="dest"; b.type="button";
+      b.setAttribute("aria-pressed", d.id===S.dest ? "true":"false");
+      b.innerHTML = `<b>${d.name}</b><small>${S.dir==="retour" ? d.id+" vers LFPE" : "LFPE vers "+d.id}</small>`;
+      b.onclick = ()=>{ S.dest=d.id; store.set("dest",d.id); t0=null; $("chrono").textContent="Décollage : lancer le chrono"; buildDests(); refresh(); };
+      box.appendChild(b);
+    });
+  }
+
+  function buildDir(){
+    document.querySelectorAll(".dirb").forEach(b=>{
+      b.setAttribute("aria-pressed", b.dataset.dir===S.dir ? "true" : "false");
+      b.onclick = ()=>{
+        S.dir = b.dataset.dir; store.set("dir", S.dir);
+        t0 = null; $("chrono").textContent="Décollage : lancer le chrono";
+        buildDir(); buildDests(); refresh();
+      };
+    });
+    $("sub").textContent = S.dir==="retour" ? "retour vers LFPE Meaux-Esbly" : "au départ de LFPE Meaux-Esbly";
+  }
+
+  function buildTicks(){
+    const g = $("ticks"); let out="";
+    for(let a=0;a<360;a+=5){
+      const long = a%30===0, mid = a%10===0;
+      const r1 = 150, r2 = long?128:(mid?136:142);
+      out += `<line x1="0" y1="${-r1}" x2="0" y2="${-r2}" stroke="var(--ink)" stroke-width="${long?2.5:1.3}" transform="rotate(${a})"/>`;
+      if(long){
+        const lab = {0:"N",90:"E",180:"S",270:"O"}[a] || String(a/10);
+        out += `<text x="0" y="-108" text-anchor="middle" dominant-baseline="middle" font-family="Roboto Condensed, Arial Narrow, system-ui, sans-serif" font-weight="600" font-size="${a%90===0?24:19}" fill="var(--ink)" transform="rotate(${a})">${lab}</text>`;
+      }
+    }
+    g.innerHTML = out;
+  }
+
+  function fmtMin(m){
+    if(!isFinite(m)) return "--";
+    const mm = Math.max(0, Math.round(m));
+    return mm>=60 ? `${Math.floor(mm/60)} h ${String(mm%60).padStart(2,"0")}` : `${mm} min`;
+  }
+
+  function refresh(){
+    compute();
+    if(!plan){
+      $("hdgToFly").textContent="---°"; $("dist").textContent="--"; $("ete").textContent="--"; $("remain").textContent="--";
+      $("bugG").style.display="none";
+    } else {
+      $("hdgToFly").textContent = fmtHdg(plan.mh);
+      $("dist").textContent = `${Math.round(plan.km)} km`;
+      $("ete").textContent = fmtMin(plan.minutes);
+      $("bugG").style.display="";
+      $("bugG").setAttribute("transform", `rotate(${plan.mh})`);
+    }
+    $("rose").style.transform = `rotate(${-(heading??0)}deg)`;
+    $("hdgNow").textContent = heading===null ? "---°" : fmtHdg(heading);
+    updateCorrection();
+    updateRemaining();
+  }
+
+  function errorDeg(){
+    if(!plan || heading===null) return null;
+    return ((plan.mh - heading + 540) % 360) - 180; // + = à droite
+  }
+
+  function updateCorrection(){
+    const el = $("corr"); el.className="corr";
+    if(!plan){ el.textContent="Choisis une destination"; return; }
+    const e = errorDeg();
+    if(e===null){ el.textContent = `Tiens le ${fmtHdg(plan.mh)} au compas`; return; }
+    const a = Math.round(Math.abs(e));
+    if(a<5){ el.textContent="Dans l’axe"; el.classList.add("ok"); }
+    else if(e>0){ el.textContent=`À droite de ${a}°`; el.classList.add("right"); }
+    else { el.textContent=`À gauche de ${a}°`; el.classList.add("left"); }
+  }
+
+  function updateRemaining(){
+    if(!plan || t0===null){ $("remain").textContent = plan ? fmtMin(plan.minutes) : "--"; return; }
+    const elapsedMin = (Date.now()-t0)/60000;
+    const left = plan.minutes - elapsedMin;
+    if(left<=0){
+      $("remain").textContent = "Arrivée";
+      setMsg(`Temps estimé écoulé : ${plan.d.name} devrait être en vue. Cherche le terrain et ses repères.`, true);
+    } else {
+      $("remain").textContent = `${fmtMin(left)} · ${Math.round(left/60*plan.gs)} km`;
+    }
+  }
+
+  function setMsg(t, alert){ const m=$("msg"); m.textContent=t; m.classList.toggle("alert", !!alert); }
+
+  function screenAngle(){
+    if(screen.orientation && typeof screen.orientation.angle==="number") return screen.orientation.angle;
+    return typeof window.orientation==="number" ? window.orientation : 0;
+  }
+
+  function onOri(e){
+    let h = null;
+    if(typeof e.webkitCompassHeading==="number" && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+    else if((e.absolute || e.type==="deviceorientationabsolute") && e.alpha!==null) h = 360 - e.alpha;
+    if(h===null) return;
+    h = norm(h + screenAngle());
+    // Lissage vectoriel (évite le saut 359 -> 0)
+    sx = sx*0.8 + Math.cos(rad(h))*0.2;
+    sy = sy*0.8 + Math.sin(rad(h))*0.2;
+    heading = norm(deg(Math.atan2(sy, sx)));
+    lastEvent = Date.now();
+  }
+
+  function listen(){
+    if("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", onOri);
+    else window.addEventListener("deviceorientation", onOri);
+    $("startCompass").textContent = "Boussole active";
+    setMsg("Boussole active. Tiens le téléphone à plat, haut de l’écran vers le nez de l’avion.");
+    setTimeout(()=>{
+      if(!lastEvent) setMsg("Aucune donnée de boussole reçue. Ouvre la page dans Safari ou Chrome directement (pas dans un aperçu intégré) et autorise l’accès aux capteurs de mouvement.", true);
+    }, 3000);
+    requestWake();
+  }
+
+  async function requestWake(){
+    try{ if("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){}
+  }
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && lastEvent) requestWake(); });
+
+  $("startCompass").onclick = ()=>{
+    if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+      DeviceOrientationEvent.requestPermission()
+        .then(s=> s==="granted" ? listen() : setMsg("Accès à la boussole refusé. Autorise « Mouvement et orientation » pour ce site dans les réglages de Safari.", true))
+        .catch(()=> setMsg("Impossible de demander l’accès à la boussole. Ouvre la page directement dans Safari.", true));
+    } else if(typeof DeviceOrientationEvent!=="undefined"){
+      listen();
+    } else {
+      setMsg("Ce navigateur ne donne pas accès à la boussole.", true);
+    }
+  };
+
+  $("chrono").onclick = ()=>{
+    if(!plan){ setMsg("Choisis d’abord une destination.", true); return; }
+    if(t0===null){ t0 = Date.now(); $("chrono").textContent="Arrêter le chrono"; setMsg(`Chrono lancé vers ${plan.d.name}. Verticale ${plan.from.id}, prends le ${fmtHdg(plan.mh)}.`); }
+    else { t0 = null; $("chrono").textContent="Décollage : lancer le chrono"; setMsg("Chrono arrêté."); }
+    refresh();
+  };
+
+  // Réglages
+  [["tas","tas"],["decl","decl"],["wdir","wdir"],["wspd","wspd"]].forEach(([id,k])=>{
+    const el=$(id); el.value=S[k];
+    el.addEventListener("input", ()=>{ S[k]=parseFloat(el.value); if(isNaN(S[k])) S[k]=0; store.set(k,S[k]); refresh(); });
+  });
+  $("voice").checked = S.voice;
+  $("voice").addEventListener("change", e=>{ S.voice=e.target.checked; store.set("voice",S.voice); if(S.voice) speak("Annonces vocales activées"); });
+
+  function speak(t){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=1.05;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function announce(){
+    if(!S.voice || !plan || Date.now()-lastSpeak < 10000) return;
+    lastSpeak = Date.now();
+    const cap = fmtHdg(plan.mh).replace("°","").split("").join(" ");
+    const e = errorDeg();
+    let t = `Cap ${cap}`;
+    if(e!==null){
+      const a=Math.round(Math.abs(e));
+      t += a<5 ? ", dans l’axe" : (e>0 ? `, corrige à droite de ${a}` : `, corrige à gauche de ${a}`);
+    }
+    if(t0!==null){ const left = plan.minutes - (Date.now()-t0)/60000; if(left>0) t += `, ${Math.round(left)} minutes`; }
+    speak(t);
+  }
+
+  buildTicks(); buildDir(); buildDests(); refresh();
+  setInterval(()=>{ refresh(); announce(); }, 250);
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+</script>
+</body>
+</html>
