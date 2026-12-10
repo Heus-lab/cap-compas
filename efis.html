@@ -41,11 +41,10 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </div>
 
 <div class="panel on" id="start">
-  <h2>EFIS Pioneer <span style="color:#FFD400">· HEUS</span></h2>
-  <p class="warn">Instrument de secours non certifié, pour le vol à vue uniquement. Le téléphone n’est pas une centrale d’attitude : en virage prolongé, son horizon revient doucement vers l’horizontale. La vitesse affichée est la vitesse sol GPS, pas la vitesse air, et l’altitude vient du GPS, pas de l’altimètre.</p>
+  <h2>EFIS HEUS <span style="color:#FFD400">·~ ULM FLYDAYS ~ TEL : 06.52.20.29.95</span></h2>
+ <p class="warn">Instrument de secours non certifié, pour le vol à vue uniquement. Le téléphone n’est pas une centrale d’attitude : en virage prolongé, son horizon revient doucement vers l’horizontale. La vitesse affichée est la vitesse sol GPS, pas la vitesse air, et l’altitude vient du GPS, pas de l’altimètre.</p>
   <label for="mount">Position du téléphone</label>
   <select id="mount">
-    <option value="upright">Debout sur support, écran face à moi</option>
     <option value="flat">À plat, haut de l’écran vers le nez</option>
   </select>
   <p>Fixe le téléphone sur son support, de préférence en mode paysage, avion à plat sur le parking. Touche ensuite « Démarrer » : l’horizon se cale sur la position actuelle.</p>
@@ -56,7 +55,6 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <h2>Réglages</h2>
   <label for="mount2">Position du téléphone</label>
   <select id="mount2">
-    <option value="upright">Debout sur support, écran face à moi</option>
     <option value="flat">À plat, haut de l’écran vers le nez</option>
   </select>
   <label for="elev">Altitude du terrain (ft), pour caler l’altitude GPS au sol</label>
@@ -117,8 +115,6 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     {id:"LFAD", name:"Compiègne-Margny", lat:49.4344, lon:2.8061},
     {id:"LFAF", name:"Laon-Chambry", lat:49.5958, lon:3.6317},
     {id:"LFAI", name:"Nangis-Les Loges", lat:48.5962, lon:3.0067},
-    {id:"LFBN", name:"Niort-Souché", lat:46.3135, lon:-0.3947},
-    {id:"LFDP", name:"Oléron (Saint-Pierre)", lat:45.9592, lon:-1.3167},
     {id:"LFPA", name:"Persan-Beaumont", lat:49.1658, lon:2.3131},
     {id:"LFQA", name:"Reims-Prunay", lat:49.2087, lon:4.1547},
     {id:"LFOW", name:"Saint-Quentin-Roupy", lat:49.8169, lon:3.2067},
@@ -408,7 +404,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     txt(`${Math.abs(turnRate)<0.3?"0":Math.abs(turnRate).toFixed(1).replace(".",",")}°/s`, cx-bw/2-6, by+10, 13, "#fff", "right", 600);
 
     // Signature
-    txt("HEUS", tapeW/2, topH/2, 16, "#FFD400", "center", 800);
+    txt("FLYDAYS", tapeW/2, topH/2, 16, "#FFD400", "center", 800);
     // États
     let warn = [];
     if(!live) warn.push("CAPTEURS");
