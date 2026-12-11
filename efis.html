@@ -100,7 +100,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   const mulT=(R,v)=>[R[0][0]*v[0]+R[1][0]*v[1]+R[2][0]*v[2], R[0][1]*v[0]+R[1][1]*v[1]+R[2][1]*v[2], R[0][2]*v[0]+R[1][2]*v[1]+R[2][2]*v[2]];
 
   // ---------- État ----------
-  let R = null, lastOri = 0, compassHdg = null, iosHdg = null;
+  let R = null, lastOri = 0, compassHdg = null, iosHdg = null, iosOffset = null;
   let pitch = 0, roll = 0, hdgSensor = null, prevHdg = null, prevHdgT = 0, turnRate = 0;
   let accD = null, slip = 0, gSign = 1;
   let fix = null, gsKt = null, trackTrue = null, trackT = 0, altFt = null, vsFpm = 0, altHist = [];
@@ -177,10 +177,19 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 
   function onOri(e){
     if(e.alpha===null || e.beta===null) return;
-    R = matrix(e.alpha, e.beta, e.gamma||0);
+    const ios = typeof e.webkitCompassHeading==="number" && !isNaN(e.webkitCompassHeading);
+    let alpha = e.alpha, absolute = e.absolute || e.type==="deviceorientationabsolute";
+    if(ios){
+      // Sur iPhone, alpha est relatif : on le cale sur le compas quand le téléphone est presque à plat
+      iosHdg = e.webkitCompassHeading;
+      const nearFlat = Math.abs(e.beta) < 30 && Math.abs(e.gamma||0) < 30;
+      const off = norm(360 - e.webkitCompassHeading - e.alpha);
+      if(nearFlat || iosOffset===null) iosOffset = off;
+      alpha = norm(e.alpha + iosOffset);
+      absolute = true;
+    }
+    R = matrix(alpha, e.beta, e.gamma||0);
     lastOri = Date.now();
-    if(typeof e.webkitCompassHeading==="number" && !isNaN(e.webkitCompassHeading)) iosHdg = e.webkitCompassHeading;
-    const absolute = e.absolute || e.type==="deviceorientationabsolute";
     if(!S.cal) calibrate();
     const up=S.cal.up, fwd=S.cal.fwd, right=cross(fwd, up);
     const F=mul(R,fwd), U=mul(R,up), Rt=mul(R,right);
@@ -266,7 +275,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     listen(); wake(); started = true;
     if(voice){ speak("EFIS prêt"); lastSpeak = Date.now(); }   // débloque la voix sur iPhone
     try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
-    S.cal = null;                         // calage sur la première mesure
+    S.cal = null; iosOffset = null;       // calage sur la première mesure
     $("start").classList.remove("on");
   };
   $("lvl").onclick = ()=>{ if(calibrate()){ pitch=0; roll=0; flash("Horizon calé"); } else flash("Pas encore de mesure des capteurs"); };
@@ -276,7 +285,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   setInterval(announce, 500);
   $("set").onclick = ()=>{ $("settings").classList.add("on"); info(); };
   $("close").onclick = ()=>{ $("settings").classList.remove("on"); };
-  $("mount2").onchange = e=>{ S.mount=e.target.value; store.set("mount",S.mount); S.cal=null; };
+  $("mount2").onchange = e=>{ S.mount=e.target.value; store.set("mount",S.mount); S.cal=null; iosOffset=null; };
   $("elev").value = S.elev; $("decl").value = S.decl;
   $("elev").oninput = e=>{ S.elev=parseFloat(e.target.value)||0; store.set("elev",S.elev); };
   $("decl").oninput = e=>{ S.decl=parseFloat(e.target.value)||0; store.set("decl",S.decl); };

@@ -87,10 +87,66 @@ label.full{grid-column:1/-1}
 .sign{text-align:center;font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;letter-spacing:.2em;color:var(--bug);margin:18px 0 0}
 .efislink{float:right;margin-top:6px;font-weight:700;color:var(--bug);text-decoration:none;border:1.5px solid var(--bug);border-radius:8px;padding:4px 10px}
 select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.promo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 16px}
+.promo .logo{display:block;width:100%;height:auto;max-width:420px;margin:0 auto;border-radius:10px;background:#fff}
+.promo .pitch{margin:10px 2px 0;font-size:1rem;line-height:1.4}
+.promo .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.promo .acts li{font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.call{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:10px;background:#1760C4;color:#fff;font-weight:700;text-decoration:none;font-size:1.05rem}
+.meca{margin-top:14px;border-radius:12px;background:#16263A;color:#fff;overflow:hidden}
+.meca svg{display:block;width:100%;height:auto}
+.meca div{padding:10px 12px 12px}
+.meca h2{margin:0 0 4px;font-size:1.05rem;color:#FFD400}
+.meca p{margin:0;font-size:.9rem;line-height:1.35;color:#DCE5EE}
+.meca a{color:#fff;font-weight:700}
 </style>
 </head>
 <body>
 <main>
+  <section class="promo" aria-label="ULM Fly Days">
+    <a href="tel:+33652202995"><img class="logo" src="logo-ulm-fly-days.jpg" alt="ULM Fly Days, téléphone 06.52.20.29.95" width="688" height="364"></a>
+    <p class="pitch"><strong>École de pilotage ULM.</strong> Apprenez à piloter avec nous, ou offrez-vous simplement le plaisir de voler : baptême de l’air, vol d’initiation aux commandes, vol découverte de la région vue du ciel.</p>
+    <ul class="acts"><li>Formation pilote ULM</li><li>Baptême de l’air</li><li>Initiation</li><li>Vol découverte</li></ul>
+    <a class="call" href="tel:+33652202995">📞 Réserver : 06.52.20.29.95</a>
+    <div class="meca">
+      <svg viewBox="0 0 320 128" aria-hidden="true">
+        <defs>
+          <linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B4A6E"/><stop offset="1" stop-color="#16263A"/></linearGradient>
+        </defs>
+        <rect width="320" height="128" fill="url(#mg)"/>
+        <!-- ULM vu de profil, sur cales -->
+        <g fill="#C9D3DD">
+          <rect x="18" y="38" width="150" height="7" rx="3.5"/>
+          <path d="M60 45 L120 45 L132 70 L150 74 L150 80 L58 84 Q44 84 40 74 Z"/>
+          <path d="M150 74 L196 70 L198 62 L205 52 L210 52 L208 72 L150 82 Z"/>
+          <path d="M70 45 L66 38 M110 45 L114 38" stroke="#C9D3DD" stroke-width="3"/>
+          <rect x="30" y="58" width="8" height="40" rx="3"/>
+        </g>
+        <path d="M70 48 L102 48 L112 66 L66 66 Z" fill="#5C7896"/>
+        <line x1="84" y1="84" x2="78" y2="104" stroke="#C9D3DD" stroke-width="3"/>
+        <line x1="104" y1="84" x2="112" y2="104" stroke="#C9D3DD" stroke-width="3"/>
+        <circle cx="78" cy="106" r="7" fill="#0E1A28" stroke="#C9D3DD" stroke-width="2"/>
+        <circle cx="112" cy="106" r="7" fill="#0E1A28" stroke="#C9D3DD" stroke-width="2"/>
+        <rect x="64" y="113" width="62" height="5" fill="#B35A00"/>
+        <line x1="10" y1="119" x2="215" y2="119" stroke="#5C7896" stroke-width="2"/>
+        <!-- outils croisés -->
+        <g transform="translate(268 70) rotate(-40)">
+          <rect x="-4.5" y="-6" width="9" height="56" rx="4.5" fill="#FFD400"/>
+          <circle cy="-14" r="15" fill="#FFD400"/><rect x="-6.5" y="-31" width="13" height="20" rx="2" fill="#203755"/>
+        </g>
+        <g transform="translate(268 70) rotate(40)">
+          <rect x="-7" y="10" width="14" height="38" rx="5" fill="#E2453C"/>
+          <rect x="-2.5" y="-46" width="5" height="58" fill="#C9D3DD"/>
+          <rect x="-4" y="-50" width="8" height="6" rx="1" fill="#C9D3DD"/>
+        </g>
+        <circle cx="268" cy="70" r="46" fill="none" stroke="#FFD400" stroke-width="2" stroke-dasharray="4 6"/>
+      </svg>
+      <div>
+        <h2>Mécanique ULM</h2>
+        <p>Entretien courant, visites périodiques, réparations moteur et cellule, réglage d’hélice : confiez votre ULM à un mécanicien qui connaît les machines. Renseignements au <a href="tel:+33652202995">06.52.20.29.95</a>.</p>
+      </div>
+    </div>
+  </section>
   <a class="efislink" href="efis.html">EFIS →</a>
   <h1>Navigation au cap <span id="sub">au départ de LFPE Meaux-Esbly</span></h1>
 
